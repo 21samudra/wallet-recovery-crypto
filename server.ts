@@ -18,9 +18,24 @@ function resolvePort(): number {
 const PORT = resolvePort();
 const HOST = '0.0.0.0';
 
+const BNB_RPC_CONFIG: Record<string, { urls: string[]; symbol: string }> = {
+  bsc: {
+    urls: ['https://bsc-rpc.publicnode.com', 'https://bsc-dataseed.binance.org'],
+    symbol: 'BNB',
+  },
+  'bsc-testnet': {
+    urls: ['https://data-seed-prebsc-1-s1.binance.org:8545', 'https://bsc-testnet-rpc.publicnode.com'],
+    symbol: 'tBNB',
+  },
+  opbnb: {
+    urls: ['https://opbnb-mainnet-rpc.bnbchain.org', 'https://opbnb-rpc.publicnode.com'],
+    symbol: 'BNB',
+  },
+};
+
 function isValidAddressFormat(coin: string, addr: string): boolean {
   if (!addr || addr.length > 128) return false;
-  if (coin === 'ETH') return /^0x[a-fA-F0-9]{40}$/.test(addr);
+  if (coin === 'ETH' || coin === 'BNB') return /^0x[a-fA-F0-9]{40}$/.test(addr);
   if (coin === 'BTC') return /^[a-zA-Z0-9]{25,90}$/.test(addr);
   if (coin === 'SOL') return /^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(addr);
   return false;
@@ -34,6 +49,37 @@ async function fetchWithTimeout(url: string, init?: RequestInit, timeoutMs = 100
   } finally {
     clearTimeout(timer);
   }
+}
+
+async function lookupBnbBalance(addr: string, chain: string): Promise<string> {
+  const config = BNB_RPC_CONFIG[chain] || BNB_RPC_CONFIG.bsc;
+  for (const rpcUrl of config.urls) {
+    try {
+      const rpc = await fetchWithTimeout(rpcUrl, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          jsonrpc: '2.0',
+          id: 1,
+          method: 'eth_getBalance',
+          params: [addr, 'latest'],
+        }),
+      });
+      if (!rpc.ok) continue;
+      const data = (await rpc.json()) as { result?: string };
+      if (typeof data.result === 'string' && data.result.startsWith('0x')) {
+        const wei = BigInt(data.result);
+        const whole = wei / 1000000000000000000n;
+        const rem = wei % 1000000000000000000n;
+        const value = Number(whole) + Number(rem) / 1e18;
+        const display = value === 0 ? '0.0000' : value < 0.0001 ? '<0.0001' : value.toFixed(4);
+        return `${display} ${config.symbol}`;
+      }
+    } catch {
+      // Try next RPC
+    }
+  }
+  return 'NOT FOUND';
 }
 
 async function lookupSolBalance(addr: string): Promise<string> {
@@ -130,6 +176,7 @@ async function startServer() {
 
   app.get('/api/balance', async (req: Request, res: Response) => {
     const coin = String(req.query.coin || '').toUpperCase();
+    const chain = String(req.query.chain || 'bsc').toLowerCase();
     const addr = String(req.query.address || '').trim();
 
     if (!addr) {
@@ -137,7 +184,7 @@ async function startServer() {
       return;
     }
 
-    if (coin !== 'BTC' && coin !== 'ETH' && coin !== 'SOL') {
+    if (coin !== 'BTC' && coin !== 'ETH' && coin !== 'SOL' && coin !== 'BNB') {
       res.status(400).json({ balance: 'ERROR' });
       return;
     }
@@ -149,7 +196,9 @@ async function startServer() {
 
     try {
       let balance = 'NOT FOUND';
-      if (coin === 'SOL') {
+      if (coin === 'BNB') {
+        balance = await lookupBnbBalance(addr, chain);
+      } else if (coin === 'SOL') {
         balance = await lookupSolBalance(addr);
       } else if (coin === 'BTC') {
         balance = await lookupBtcBalance(addr);

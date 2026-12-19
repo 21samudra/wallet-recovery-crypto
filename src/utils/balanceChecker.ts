@@ -1,37 +1,134 @@
-export type CoinType = 'BTC' | 'ETH' | 'SOL';
+export type BnbChainId = 'bsc' | 'bsc-testnet' | 'opbnb';
 
-function isValidAddress(coin: CoinType, addr: string): boolean {
-  if (!addr || addr.length > 128) return false;
-  if (coin === 'ETH') return /^0x[a-fA-F0-9]{40}$/.test(addr);
-  if (coin === 'BTC') return /^[a-zA-Z0-9]{25,90}$/.test(addr);
-  if (coin === 'SOL') return /^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(addr);
-  return false;
+export interface BnbChainConfig {
+  id: BnbChainId;
+  name: string;
+  shortName: string;
+  chainId: number;
+  symbol: string;
+  rpcUrl: string;
+  fallbackRpcUrl: string;
+  explorerUrl: string;
 }
 
-async function directClientLookup(coin: CoinType, addr: string): Promise<string> {
-  if (!isValidAddress(coin, addr)) return 'NOT FOUND';
+export const BNB_CHAINS: Record<BnbChainId, BnbChainConfig> = {
+  bsc: {
+    id: 'bsc',
+    name: 'BNB Smart Chain',
+    shortName: 'BSC Mainnet',
+    chainId: 56,
+    symbol: 'BNB',
+    rpcUrl: 'https://bsc-rpc.publicnode.com',
+    fallbackRpcUrl: 'https://bsc-dataseed.binance.org',
+    explorerUrl: 'https://bscscan.com',
+  },
+  'bsc-testnet': {
+    id: 'bsc-testnet',
+    name: 'BSC Testnet',
+    shortName: 'BSC Testnet',
+    chainId: 97,
+    symbol: 'tBNB',
+    rpcUrl: 'https://data-seed-prebsc-1-s1.binance.org:8545',
+    fallbackRpcUrl: 'https://bsc-testnet-rpc.publicnode.com',
+    explorerUrl: 'https://testnet.bscscan.com',
+  },
+  opbnb: {
+    id: 'opbnb',
+    name: 'opBNB Mainnet',
+    shortName: 'opBNB',
+    chainId: 204,
+    symbol: 'BNB',
+    rpcUrl: 'https://opbnb-mainnet-rpc.bnbchain.org',
+    fallbackRpcUrl: 'https://opbnb-rpc.publicnode.com',
+    explorerUrl: 'https://opbnbscan.com',
+  },
+};
 
-  if (coin === 'BTC') {
-    const res = await fetch(
-      `https://blockstream.info/api/address/${encodeURIComponent(addr)}`
-    );
-    if (!res.ok) return 'NOT FOUND';
-    const data = (await res.json()) as {
-      chain_stats?: { funded_txo_sum?: number; spent_txo_sum?: number };
-    };
-    if (
-      data.chain_stats &&
-      typeof data.chain_stats.funded_txo_sum === 'number' &&
-      typeof data.chain_stats.spent_txo_sum === 'number'
-    ) {
-      const sats = data.chain_stats.funded_txo_sum - data.chain_stats.spent_txo_sum;
-      return `${(sats / 1e8).toFixed(4)} BTC`;
-    }
-    return 'NOT FOUND';
+export type WalletInputKind =
+  | 'empty'
+  | 'valid_address'
+  | 'seed_phrase_blocked'
+  | 'private_key_blocked'
+  | 'invalid_format';
+
+export interface WalletInputCheck {
+  kind: WalletInputKind;
+  sanitized: string;
+  message?: string;
+}
+
+export function isValidEvmAddress(addr: string): boolean {
+  return /^0x[a-fA-F0-9]{40}$/.test(addr.trim());
+}
+
+/**
+ * Strictly accepts ONLY a public 0x EVM address. Actively detects and rejects
+ * multi-word seed phrases and 64-hex-character private keys before any lookup.
+ */
+export function classifyWalletInput(raw: string): WalletInputCheck {
+  const trimmed = raw.trim();
+  if (!trimmed) {
+    return { kind: 'empty', sanitized: '' };
   }
 
-  if (coin === 'ETH') {
-    const res = await fetch('https://ethereum-rpc.publicnode.com', {
+  // Block multi-word seed phrases
+  const tokens = trimmed.split(/\s+/).filter(Boolean);
+  if (tokens.length >= 2) {
+    return {
+      kind: 'seed_phrase_blocked',
+      sanitized: trimmed,
+      message:
+        'Security block: Never enter a seed phrase here. Revoke & Escape Radar only accepts a public 0x wallet address.',
+    };
+  }
+
+  // Block raw or 0x-prefixed 64-hex private keys (32 bytes)
+  if (/^(0x)?[a-fA-F0-9]{64}$/.test(trimmed)) {
+    return {
+      kind: 'private_key_blocked',
+      sanitized: trimmed,
+      message:
+        'Security block: That looks like a private key (64 hex characters). Clear this field immediately and paste only a 42-character public 0x address.',
+    };
+  }
+
+  if (isValidEvmAddress(trimmed)) {
+    return { kind: 'valid_address', sanitized: trimmed };
+  }
+
+  return {
+    kind: 'invalid_format',
+    sanitized: trimmed,
+    message: 'Enter a valid 42-character public EVM address starting with 0x.',
+  };
+}
+
+export interface BnbBalanceResult {
+  status: 'ok' | 'error' | 'offline';
+  formatted: string;
+  numeric: number | null;
+  source: 'proxy' | 'rpc' | 'none';
+}
+
+function formatWeiToBnb(hexWei: string, symbol: string): { formatted: string; numeric: number } | null {
+  if (!hexWei || !hexWei.startsWith('0x')) return null;
+  try {
+    const wei = BigInt(hexWei);
+    const whole = wei / 1000000000000000000n;
+    const rem = wei % 1000000000000000000n;
+    const numeric = Number(whole) + Number(rem) / 1e18;
+    const display = numeric === 0 ? '0.0000' : numeric < 0.0001 ? '<0.0001' : numeric.toFixed(4);
+    return { formatted: `${display} ${symbol}`, numeric };
+  } catch {
+    return null;
+  }
+}
+
+async function queryEvmRpcBalance(url: string, addr: string, symbol: string): Promise<BnbBalanceResult | null> {
+  const controller = new AbortController();
+  const timer = window.setTimeout(() => controller.abort(), 8000);
+  try {
+    const res = await fetch(url, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
@@ -40,60 +137,64 @@ async function directClientLookup(coin: CoinType, addr: string): Promise<string>
         method: 'eth_getBalance',
         params: [addr, 'latest'],
       }),
+      signal: controller.signal,
     });
-    if (!res.ok) return 'NOT FOUND';
+    if (!res.ok) return null;
     const data = (await res.json()) as { result?: string };
-    if (typeof data.result === 'string' && data.result.startsWith('0x')) {
-      const wei = BigInt(data.result);
-      const whole = wei / 1000000000000000000n;
-      const rem = wei % 1000000000000000000n;
-      return `${(Number(whole) + Number(rem) / 1e18).toFixed(4)} ETH`;
-    }
-    return 'NOT FOUND';
+    const parsed = data.result ? formatWeiToBnb(data.result, symbol) : null;
+    if (!parsed) return null;
+    return {
+      status: 'ok',
+      formatted: parsed.formatted,
+      numeric: parsed.numeric,
+      source: 'rpc',
+    };
+  } catch {
+    return null;
+  } finally {
+    window.clearTimeout(timer);
   }
-
-  const res = await fetch('https://api.mainnet-beta.solana.com', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({
-      jsonrpc: '2.0',
-      id: 1,
-      method: 'getBalance',
-      params: [addr],
-    }),
-  });
-  if (!res.ok) return 'NOT FOUND';
-  const data = (await res.json()) as { result?: { value?: number } };
-  if (data.result && typeof data.result.value === 'number') {
-    return `${(data.result.value / 1e9).toFixed(4)} SOL`;
-  }
-  return 'NOT FOUND';
 }
 
-/**
- * Checks public wallet balance via `/api/balance` (Express in dev or Netlify Function in prod),
- * and automatically falls back to CORS-enabled public blockchain APIs for static Netlify Drop deploys.
- */
-export async function checkWalletBalance(coin: CoinType, rawAddress: string): Promise<string> {
-  const addr = rawAddress.trim();
-  if (!addr) return 'EMPTY';
+export async function fetchBnbBalance(chain: BnbChainId, rawAddress: string): Promise<BnbBalanceResult> {
+  const check = classifyWalletInput(rawAddress);
+  if (check.kind !== 'valid_address') {
+    return { status: 'error', formatted: 'Invalid 0x address', numeric: null, source: 'none' };
+  }
 
+  if (typeof navigator !== 'undefined' && !navigator.onLine) {
+    return { status: 'offline', formatted: 'Offline', numeric: null, source: 'none' };
+  }
+
+  const config = BNB_CHAINS[chain];
+
+  // Try Express / Netlify Function proxy first
   try {
-    const response = await fetch(
-      `/api/balance?coin=${encodeURIComponent(coin)}&address=${encodeURIComponent(addr)}`
+    const res = await fetch(
+      `/api/balance?coin=BNB&chain=${encodeURIComponent(chain)}&address=${encodeURIComponent(check.sanitized)}`
     );
-    const contentType = response.headers.get('content-type') || '';
-    if (response.ok && contentType.includes('application/json')) {
-      const data = (await response.json()) as { balance?: string };
-      if (data.balance) return data.balance;
+    const contentType = res.headers.get('content-type') || '';
+    if (res.ok && contentType.includes('application/json')) {
+      const data = (await res.json()) as { balance?: string };
+      if (data.balance && data.balance !== 'ERROR' && data.balance !== 'NOT FOUND' && data.balance !== 'EMPTY') {
+        const numeric = Number.parseFloat(data.balance.replace(/[^0-9.]/g, ''));
+        return {
+          status: 'ok',
+          formatted: data.balance,
+          numeric: Number.isFinite(numeric) ? numeric : null,
+          source: 'proxy',
+        };
+      }
     }
   } catch {
-    // Fall back to direct browser lookup when deployed as pure static site
+    // Fall back to direct public BNB Chain RPC
   }
 
-  try {
-    return await directClientLookup(coin, addr);
-  } catch {
-    return 'ERROR';
-  }
+  const primary = await queryEvmRpcBalance(config.rpcUrl, check.sanitized, config.symbol);
+  if (primary) return primary;
+
+  const fallback = await queryEvmRpcBalance(config.fallbackRpcUrl, check.sanitized, config.symbol);
+  if (fallback) return fallback;
+
+  return { status: 'error', formatted: 'RPC unavailable', numeric: null, source: 'none' };
 }

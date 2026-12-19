@@ -1,0 +1,25 @@
+{
+  "name": "WB Wallet Recovery Pro",
+  "short_name": "WB Recovery",
+  "description": "BNB Chain Web3 security suite featuring air-gapped BIP39 rescue, EIP-7702 / ERC-4337 smart guardian vaults, and public approval radar.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#0B0E11",
+  "theme_color": "#0B0E11",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "/icon.png",
+      "sizes": "1024x1024",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icon.jpeg",
+      "sizes": "1080x1080",
+      "type": "image/jpeg",
+      "purpose": "any"
+    }
+  ]
+}

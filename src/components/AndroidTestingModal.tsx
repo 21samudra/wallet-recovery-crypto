@@ -28,7 +28,6 @@ import {
 import { db, OperationType, handleFirestoreError } from '../firebase';
 import { useFirebaseAuth } from './FirebaseProvider';
 import { copyToClipboard } from '../utils/clipboard';
-import { SUPPORT_LINK } from './RecoveryConsole';
 
 interface TesterDoc {
   uid: string;
@@ -720,18 +719,10 @@ export function AndroidTestingModal({ open, onClose }: AndroidTestingModalProps)
             </div>
           )}
 
-          {/* Footer Support Link */}
-          <div className="mt-5 flex items-center justify-between border-t border-white/[0.07] pt-4 text-xs">
-            <span className="text-neutral-400">Need help or community links?</span>
-            <a
-              href={SUPPORT_LINK}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-1 font-semibold text-[#F3BA2F] hover:underline"
-            >
-              <span>Open Support</span>
-              <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
-            </a>
+          {/* Footer Privacy Note */}
+          <div className="mt-5 flex items-center justify-between border-t border-white/[0.07] pt-4 text-xs text-neutral-400">
+            <span>Only your Google Play email is stored for test invitations.</span>
+            <span className="font-mono text-[10px] text-[#34D399]">Zero Seed Data</span>
           </div>
         </div>
       </div>
