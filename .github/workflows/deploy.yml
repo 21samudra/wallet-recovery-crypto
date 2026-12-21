@@ -23,7 +23,7 @@ jobs:
         with:
           node-version: 20
       - run: npm install
-      - run: npm run build -- --base=/WB-WALLET-RECOVERY-PRO/
+      - run: npm run build -- --base=/wallet-recovery-crypto/
       - uses: actions/upload-pages-artifact@v3
         with:
           path: ./dist
