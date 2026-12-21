@@ -47,7 +47,7 @@ const GUIDE_SECTIONS: {
     bullets: [
       'Pos 1–24 matches the exact slot number of your missing word.',
       'Web browsers detect active internet (Wi-Fi/data), not the Airplane Mode switch — turn off Wi-Fi too before entering real words.',
-      'Use the built-in Dummy Test while online, or download the offline HTML / Android app for real recovery.',
+      'Download the single-file offline HTML or Android app for air-gapped recovery.',
     ],
   },
   {
