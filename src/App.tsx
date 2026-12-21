@@ -73,7 +73,7 @@ export default function App() {
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-3 sm:px-6">
           <div className="flex min-w-0 items-center gap-3">
             <img
-              src="/icon.jpeg"
+              src={`${import.meta.env.BASE_URL}icon.jpeg`}
               alt="WB Wallet Recovery Pro logo"
               className="h-9 w-9 shrink-0 rounded-xl border border-[#F3BA2F]/30 object-cover"
             />

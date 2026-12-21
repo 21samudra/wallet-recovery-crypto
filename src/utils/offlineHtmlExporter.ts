@@ -94,14 +94,14 @@ export function buildOfflineBip39Html(): string {
       <h1>WB Wallet Recovery Pro <span class="muted">v1.0 Offline</span></h1>
       <div class="subtitle">100% Free &amp; Open-Source Security Utility · Zero network requests · Pure-JS SHA-256</div>
     </div>
-    <div id="statusBadge" class="badge badge-online"><span class="dot"></span><span id="statusText">Online (Turn on Airplane Mode)</span></div>
+    <div id="statusBadge" class="badge badge-online"><span class="dot"></span><span id="statusText">Online (Turn off Wi-Fi &amp; Data)</span></div>
   </header>
 
   <section id="onlineGate" class="card">
     <div class="lock-box">
-      <h2>Turn on Airplane Mode before entering your 11 words for maximum safety</h2>
-      <p>This standalone HTML file still detects an active Wi-Fi or mobile data connection. Disconnect your device from the internet now, and the BIP39 input console will unlock automatically.</p>
-      <p class="muted">Tip: For best protection, save this file to an air-gapped phone or USB drive and open it while Airplane Mode is enabled.</p>
+      <h2>Turn on Airplane Mode + turn off Wi-Fi before entering your real words</h2>
+      <p>Web browsers detect active internet rather than the hardware Airplane Mode switch (Wi-Fi can stay on in Airplane Mode). Disconnect Wi-Fi and mobile data now, and the BIP39 input console will unlock automatically.</p>
+      <p class="muted">Tip: For best protection, save this file to an air-gapped phone or USB drive and open it while completely disconnected.</p>
     </div>
   </section>
 
@@ -230,7 +230,7 @@ export function buildOfflineBip39Html(): string {
     const online = navigator.onLine;
     if (online) {
       statusBadge.className = 'badge badge-online';
-      statusText.textContent = 'Online (Turn on Airplane Mode)';
+      statusText.textContent = 'Online (Turn off Wi-Fi & Data)';
       onlineGate.classList.remove('hidden');
       offlineWorkspace.classList.add('hidden');
     } else {

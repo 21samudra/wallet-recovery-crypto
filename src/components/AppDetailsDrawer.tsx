@@ -46,8 +46,8 @@ const GUIDE_SECTIONS: {
       'If you lose 1 word (Pos 1–24) or scramble your 12/24 words, the app tests all 2,048 BIP39 words locally on your phone (with Airplane Mode on) to find valid matches without ever touching the internet.',
     bullets: [
       'Pos 1–24 matches the exact slot number of your missing word.',
-      'Turn on Airplane Mode before entering words so nothing can leave your device.',
-      'Download the single-file offline HTML or Android app for air-gapped use.',
+      'Web browsers detect active internet (Wi-Fi/data), not the Airplane Mode switch — turn off Wi-Fi too before entering real words.',
+      'Use the built-in Dummy Test while online, or download the offline HTML / Android app for real recovery.',
     ],
   },
   {
@@ -127,7 +127,7 @@ export function AppDetailsDrawer({
         <div className="flex items-center justify-between border-b border-white/[0.08] px-5 py-4">
           <div className="flex items-center gap-3">
             <img
-              src="/icon.jpeg"
+              src={`${import.meta.env.BASE_URL}icon.jpeg`}
               alt="WB Wallet Recovery Pro"
               className="h-9 w-9 rounded-lg border border-white/[0.12] object-cover"
             />
