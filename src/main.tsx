@@ -7,9 +7,11 @@ import { FirebaseProvider } from './components/FirebaseProvider';
 
 if ('serviceWorker' in navigator && import.meta.env.PROD) {
   window.addEventListener('load', () => {
-    navigator.serviceWorker.register(`${import.meta.env.BASE_URL}sw.js`).catch(() => {
-      // Service worker registration is optional for offline caching
-    });
+    navigator.serviceWorker
+      .register('/wallet-recovery-crypto/sw.js', { scope: '/wallet-recovery-crypto/' })
+      .catch(() => {
+        // Service worker registration is optional when served from a different base path
+      });
   });
 }
 

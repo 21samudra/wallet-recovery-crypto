@@ -1,24 +1,24 @@
-const CACHE_NAME = 'wb-recovery-pro-v3';
-const PRECACHE_FILES = [
-  './',
-  './index.html',
-  './manifest.webmanifest',
-  './favicon.png',
-  './icon.png',
-  './icon.jpeg',
+const CACHE_NAME = 'wb-recovery-v1';
+const PRECACHE_URLS = [
+  '/wallet-recovery-crypto/',
+  '/wallet-recovery-crypto/index.html',
+  '/wallet-recovery-crypto/manifest.webmanifest',
+  '/wallet-recovery-crypto/favicon.png',
+  '/wallet-recovery-crypto/adaptive-icon.png',
 ];
-
-function resolveScopedUrl(relPath) {
-  return new URL(relPath, self.registration.scope).toString();
-}
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
     caches
       .open(CACHE_NAME)
-      .then((cache) => cache.addAll(PRECACHE_FILES.map(resolveScopedUrl)))
+      .then((cache) =>
+        Promise.allSettled(
+          PRECACHE_URLS.map((url) =>
+            cache.add(new Request(url, { cache: 'reload' })).catch(() => undefined)
+          )
+        )
+      )
       .then(() => self.skipWaiting())
-      .catch(() => self.skipWaiting())
   );
 });
 
@@ -42,40 +42,51 @@ self.addEventListener('fetch', (event) => {
   if (request.method !== 'GET') return;
 
   const url = new URL(request.url);
-  // Never intercept cross-origin RPC calls, Firebase, or backend API requests
+  // Skip cross-origin requests (public RPCs, Firebase) and dynamic API endpoints
   if (url.origin !== self.location.origin) return;
   if (url.pathname.includes('/api/') || url.pathname.includes('/.netlify/')) return;
 
-  const indexUrl = resolveScopedUrl('./index.html');
-  const rootUrl = resolveScopedUrl('./');
-
+  // Navigation requests: serve cached shell fast and refresh in the background,
+  // falling back to cached index.html when Airplane Mode / offline is active.
   if (request.mode === 'navigate') {
     event.respondWith(
-      fetch(request)
-        .then((response) => {
-          if (response.ok) {
-            const copy = response.clone();
-            caches.open(CACHE_NAME).then((cache) => cache.put(indexUrl, copy));
-          }
-          return response;
-        })
-        .catch(() => caches.match(indexUrl).then((cached) => cached || caches.match(rootUrl)))
+      caches.open(CACHE_NAME).then(async (cache) => {
+        const cached =
+          (await cache.match(request)) ||
+          (await cache.match('/wallet-recovery-crypto/index.html')) ||
+          (await cache.match('/wallet-recovery-crypto/'));
+
+        const networkUpdate = fetch(request)
+          .then((response) => {
+            if (response && response.ok) {
+              cache.put('/wallet-recovery-crypto/index.html', response.clone());
+              cache.put(request, response.clone());
+            }
+            return response;
+          })
+          .catch(() => cached);
+
+        return cached || networkUpdate;
+      })
     );
     return;
   }
 
+  // Cache-first with background network update (stale-while-revalidate) for JS/CSS & static assets
   event.respondWith(
-    caches.match(request).then((cached) => {
-      const fetchPromise = fetch(request)
+    caches.open(CACHE_NAME).then(async (cache) => {
+      const cached = await cache.match(request);
+
+      const networkFetch = fetch(request)
         .then((response) => {
-          if (response.ok) {
-            const copy = response.clone();
-            caches.open(CACHE_NAME).then((cache) => cache.put(request, copy));
+          if (response && response.ok) {
+            cache.put(request, response.clone());
           }
           return response;
         })
         .catch(() => cached);
-      return cached || fetchPromise;
+
+      return cached || networkFetch;
     })
   );
 });
