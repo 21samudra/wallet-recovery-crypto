@@ -1,4 +1,4 @@
-# WB Wallet Recovery Pro — BNB Chain Security Suite
+# WR Wallet Recovery — BNB Chain Security Suite
 
 A modular, mobile-first Web3 security and air-gapped BIP39 recovery suite built with **React 19, Vite 6, TypeScript, Tailwind CSS v4**, and **Firebase** (for Google Play closed testing sign-ups only).
 

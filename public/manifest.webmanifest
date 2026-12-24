@@ -1,7 +1,7 @@
 {
   "id": "/wallet-recovery-crypto/",
-  "name": "WB Wallet Recovery Pro",
-  "short_name": "WB Recovery",
+  "name": "WR Wallet Recovery",
+  "short_name": "WR",
   "description": "100% Free & Open-Source BNB Chain Web3 security suite featuring air-gapped BIP39 rescue, EIP-7702 / ERC-4337 smart guardian vaults, and public approval radar.",
   "start_url": "/wallet-recovery-crypto/",
   "scope": "/wallet-recovery-crypto/",

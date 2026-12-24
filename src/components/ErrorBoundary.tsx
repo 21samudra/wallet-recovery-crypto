@@ -35,8 +35,8 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
               Something went wrong
             </h1>
             <p className="mt-2 text-xs leading-relaxed text-neutral-300">
-              A database or runtime error interrupted this screen. Reload to continue using WB
-              Wallet Recovery Pro.
+              A database or runtime error interrupted this screen. Reload to continue using WR
+              Wallet Recovery.
             </p>
             <button
               type="button"

@@ -34,7 +34,7 @@ export function PWAInstallButton({ compact = false }: PWAInstallButtonProps) {
         className={`inline-flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0 rounded-lg border border-white/[0.12] bg-[#181D25] text-[#F4F5F7] transition hover:border-[#F3BA2F]/40 hover:bg-[#1E242E] cursor-pointer ${
           compact ? 'px-2.5 py-1.5 text-xs font-medium' : 'px-3 py-1.5 text-xs font-semibold'
         }`}
-        title="Install WB Wallet Recovery Pro as an offline-ready app"
+        title="Install WR Wallet Recovery as an offline-ready app"
       >
         <Download className="h-3.5 w-3.5 text-[#F3BA2F]" />
         <span>Install App</span>
@@ -66,7 +66,7 @@ export function PWAInstallButton({ compact = false }: PWAInstallButtonProps) {
               </button>
             </div>
             <p className="mb-4 text-xs leading-relaxed text-[#9CA3AF]">
-              Save WB Wallet Recovery Pro to your Home Screen so it opens offline in Airplane Mode.
+              Save WR Wallet Recovery to your Home Screen so it opens offline in Airplane Mode.
             </p>
             <ol className="space-y-2.5 text-xs text-[#D1D5DB]">
               <li className="flex items-start gap-2.5">

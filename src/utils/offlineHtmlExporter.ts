@@ -13,7 +13,7 @@ export function buildOfflineBip39Html(): string {
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>WB Wallet Recovery Pro — Offline Air-Gapped BIP39 Rescue (v1.0 Free &amp; Open-Source)</title>
+<title>WR Wallet Recovery — Offline Air-Gapped BIP39 Rescue (v1.0 Free &amp; Open-Source)</title>
 <style>
   :root {
     --bg: #0B0E11;
@@ -91,7 +91,7 @@ export function buildOfflineBip39Html(): string {
 <div class="container">
   <header>
     <div>
-      <h1>WB Wallet Recovery Pro <span class="muted">v1.0 Offline</span></h1>
+      <h1>WR Wallet Recovery <span class="muted">v1.0 Offline</span></h1>
       <div class="subtitle">100% Free &amp; Open-Source Security Utility · Zero network requests · Pure-JS SHA-256</div>
     </div>
     <div id="statusBadge" class="badge badge-online"><span class="dot"></span><span id="statusText">Online (Turn off Wi-Fi &amp; Data)</span></div>
@@ -358,7 +358,7 @@ export function downloadOfflineBip39Html(): void {
   const url = URL.createObjectURL(blob);
   const anchor = document.createElement('a');
   anchor.href = url;
-  anchor.download = 'wb-wallet-recovery-pro-offline.html';
+  anchor.download = 'wr-wallet-recovery-offline.html';
   document.body.appendChild(anchor);
   anchor.click();
   anchor.remove();

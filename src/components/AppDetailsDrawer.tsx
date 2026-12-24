@@ -128,12 +128,12 @@ export function AppDetailsDrawer({
           <div className="flex items-center gap-3">
             <img
               src={`${import.meta.env.BASE_URL}icon.jpeg`}
-              alt="WB Wallet Recovery Pro"
+              alt="WR Wallet Recovery"
               className="h-9 w-9 rounded-lg border border-white/[0.12] object-cover"
             />
             <div>
               <h2 className="font-display text-sm font-bold text-[#F4F5F7]">
-                WB Wallet Recovery Pro
+                WR Wallet Recovery
               </h2>
               <p className="text-[11px] text-[#34D399]">
                 Plain-English Guide · v1.0 Free

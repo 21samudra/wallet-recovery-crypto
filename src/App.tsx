@@ -74,12 +74,12 @@ export default function App() {
           <div className="flex min-w-0 items-center gap-3">
             <img
               src={`${import.meta.env.BASE_URL}icon.jpeg`}
-              alt="WB Wallet Recovery Pro logo"
+              alt="WR Wallet Recovery logo"
               className="h-9 w-9 shrink-0 rounded-xl border border-[#F3BA2F]/30 object-cover"
             />
             <div className="min-w-0">
               <h1 className="truncate font-display text-sm font-extrabold tracking-tight text-[#F4F5F7] sm:text-base">
-                WB Wallet Recovery Pro
+                WR Wallet Recovery
               </h1>
               <p className="truncate text-[11px] font-medium text-[#9CA3AF]">
                 100% Free &amp; Open-Source Security Utility · v1.0

@@ -304,14 +304,14 @@ export function AndroidTestingModal({ open, onClose }: AndroidTestingModalProps)
     .map((t) => t.email);
 
   const buildInviteMailto = (testerEmail: string) => {
-    const subject = 'WB Wallet Recovery Pro — Your Google Play Testing Link';
+    const subject = 'WR Wallet Recovery — Your Google Play Testing Link';
     const linkLine = testingConfig?.playStoreUrl
       ? `Download / Opt-In Link: ${testingConfig.playStoreUrl}`
       : 'You have been added to our Google Play closed testing list.';
     const body = [
       'Hi,',
       '',
-      'Your Google Play Store email has been added to WB Wallet Recovery Pro Android closed testing.',
+      'Your Google Play Store email has been added to WR Wallet Recovery Android closed testing.',
       '',
       linkLine,
       '',
@@ -348,7 +348,7 @@ export function AndroidTestingModal({ open, onClose }: AndroidTestingModalProps)
                 Android App Testing — Google Play
               </h2>
               <p className="mt-0.5 text-xs text-neutral-400">
-                Join WB Wallet Recovery Pro early closed testing on Android
+                Join WR Wallet Recovery early closed testing on Android
               </p>
             </div>
           </div>
