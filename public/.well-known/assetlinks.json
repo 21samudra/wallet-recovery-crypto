@@ -1,0 +1,8 @@
+[{
+      "relation": ["delegate_permission/common.handle_all_urls"],
+      "target": {
+        "namespace": "android_app",
+        "package_name": "com.samsay.walletrecoverypro",
+        "sha256_cert_fingerprints": ["80:01:9D:2B:0E:E9:E8:10:1A:C7:D0:B5:F6:C1:B6:BD:8F:90:46:83:7D:E7:C7:D4:5F:8A:BA:10:94:F2:5D:CE"]
+      }
+    }]
